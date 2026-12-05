@@ -1,0 +1,69 @@
+# Render Blueprint: deploys the whole of ReliefGrid from this repository.
+# Free web services sleep after ~15 idle minutes; the web app falls back to its
+# browser demo engine meanwhile and switches to live data once they wake.
+services:
+  - type: web
+    name: reliefgrid-web
+    runtime: static
+    plan: free
+    buildCommand: cd web && npm ci && npm run build
+    staticPublishPath: web/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        fromService: { type: web, name: reliefgrid-intake, property: host }
+      - key: VITE_TRIAGE_URL
+        fromService: { type: web, name: reliefgrid-triage, property: host }
+
+  - type: web
+    name: reliefgrid-intake
+    runtime: node
+    plan: free
+    buildCommand: cd services/intake-api && npm ci --omit=dev
+    startCommand: node services/intake-api/src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URL
+        sync: false # MongoDB Atlas connection string, entered in the Render dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRIAGE_URL
+        fromService: { type: web, name: reliefgrid-triage, property: host }
+      - key: CORE_URL
+        fromService: { type: web, name: reliefgrid-core, property: host }
+
+  - type: web
+    name: reliefgrid-triage
+    runtime: python
+    plan: free
+    buildCommand: pip install -r services/triage/requirements.txt
+    startCommand: cd services/triage && gunicorn --bind 0.0.0.0:$PORT --workers 2 server:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+
+  - type: web
+    name: reliefgrid-core
+    runtime: python
+    plan: free
+    buildCommand: pip install -r services/core/requirements.txt && cd services/core && python manage.py collectstatic --noinput
+    # SQLite lives on the instance's disk, so the roster is rebuilt on every start.
+    startCommand: cd services/core && python manage.py migrate --noinput && python manage.py seed_core && gunicorn --bind 0.0.0.0:$PORT core.wsgi
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true

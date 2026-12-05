@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "thresholds": { "P1": 0.7, "P2": 0.45, "P3": 0.25 },
+  "rules": [
+    { "id": "drowning", "category": "threat", "label": "Risk of drowning", "weight": 0.3, "terms": ["drowning", "swept away", "being swept", "strong current", "washed away", "going under"] },
+    { "id": "trapped", "category": "threat", "label": "Trapped or stranded", "weight": 0.22, "terms": ["trapped", "stranded", "stuck", "cannot get out", "can't get out", "cut off", "marooned"] },
+    { "id": "roof", "category": "threat", "label": "Sheltering on roof", "weight": 0.18, "terms": ["roof", "rooftop", "terrace", "attic", "top floor", "second floor", "first floor"] },
+    { "id": "rising", "category": "threat", "label": "Water rising", "weight": 0.2, "terms": ["water rising", "rising water", "water is rising", "neck deep", "chest deep", "waist deep", "water level", "water at roof", "water entering", "water inside"] },
+    { "id": "collapse", "category": "threat", "label": "Structural collapse or landslide", "weight": 0.24, "terms": ["collapse", "collapsed", "collapsing", "landslide", "mudslide", "wall fell", "house fell", "cracks"] },
+    { "id": "electric", "category": "threat", "label": "Electrical hazard", "weight": 0.14, "terms": ["live wire", "electric", "electrocution", "power line"] },
+    { "id": "infant", "category": "vulnerable", "label": "Infant or young child", "weight": 0.18, "terms": ["infant", "baby", "newborn", "toddler", "child", "children", "kids", "months old"] },
+    { "id": "elderly", "category": "vulnerable", "label": "Elderly person", "weight": 0.16, "terms": ["elderly", "old man", "old woman", "aged", "grandmother", "grandfather", "grandma", "grandpa", "bedridden", "senior"] },
+    { "id": "pregnant", "category": "vulnerable", "label": "Pregnant woman", "weight": 0.2, "terms": ["pregnant", "labour", "labor pain", "delivery due", "expecting mother"] },
+    { "id": "disabled", "category": "vulnerable", "label": "Person with disability", "weight": 0.16, "terms": ["disabled", "wheelchair", "paralysed", "paralyzed", "cannot walk", "can't walk", "blind"] },
+    { "id": "medical", "category": "medical", "label": "Medical emergency", "weight": 0.22, "terms": ["injured", "bleeding", "fracture", "broken leg", "unconscious", "heart attack", "chest pain", "not breathing", "snake bite", "fever", "fainted"] },
+    { "id": "chronic", "category": "medical", "label": "Critical medication or device", "weight": 0.16, "terms": ["insulin", "dialysis", "oxygen", "diabetic", "heart patient", "medicine finished", "medicines"] },
+    { "id": "nofood", "category": "needs", "label": "Without food or water", "weight": 0.2, "terms": ["no food", "no water", "no drinking water", "without food", "starving", "hungry", "days without", "since two days", "since 2 days"] },
+    { "id": "night", "category": "needs", "label": "Losing contact or light", "weight": 0.06, "terms": ["battery low", "phone dying", "phone will die", "no power", "dark", "night"] },
+    { "id": "plea", "category": "tone", "label": "Urgent plea", "weight": 0.05, "terms": ["please help", "help us", "urgent", "hurry", "sos", "emergency", "save us", "immediately"] },
+    { "id": "info", "category": "deescalate", "label": "Information request", "weight": -0.22, "terms": ["status of", "any update", "information about", "enquiry", "inquiry", "where is the camp", "how to reach", "looking for news"] },
+    { "id": "safe", "category": "deescalate", "label": "Reported safe", "weight": -0.3, "terms": ["we are safe", "now safe", "reached camp", "at the camp", "in relief camp", "already rescued", "shifted to"] },
+    { "id": "offer", "category": "deescalate", "label": "Offer of help", "weight": -0.35, "terms": ["want to donate", "can donate", "i can volunteer", "want to volunteer", "offering", "have a boat", "my boat is available"] }
+  ],
+  "needs": {
+    "rescue": ["trapped", "roof", "rising", "drowning", "collapse"],
+    "medical": ["medical", "chronic", "pregnant"],
+    "food": ["nofood"],
+    "info": ["info"]
+  },
+  "emotions": {
+    "fear": ["scared", "afraid", "terrified", "panic", "fear", "frightened", "help", "trapped", "drowning", "rising"],
+    "sadness": ["lost", "crying", "died", "dead", "missing", "gone", "destroyed", "nothing left", "sad"],
+    "anger": ["no one came", "nobody came", "ignored", "still waiting", "why", "angry", "useless"],
+    "disgust": ["sewage", "dirty", "smell", "rotting", "contaminated", "filthy"],
+    "joy": ["safe", "thank", "thanks", "rescued", "relieved", "grateful"]
+  }
+}

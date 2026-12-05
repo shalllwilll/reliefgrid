@@ -1,0 +1,26 @@
+# Run from app/:  docker compose -f ops/docker-compose.yml up --build
+# Then open http://localhost:8080
+name: reliefgrid
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+  triage:
+    build: { context: .., dockerfile: services/triage/Dockerfile }
+  core:
+    build: { context: .., dockerfile: services/core/Dockerfile }
+    ports: ["8001:8001"]   # Django admin at /admin
+  intake-api:
+    build: { context: .., dockerfile: services/intake-api/Dockerfile }
+    environment:
+      MONGO_URL: mongodb://mongo:27017/reliefgrid
+      TRIAGE_URL: http://triage:5001
+      CORE_URL: http://core:8001
+      JWT_SECRET: change-me-in-production
+    depends_on: [mongo, triage, core]
+  web:
+    build: { context: .., dockerfile: web/Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [intake-api]
+volumes:
+  mongo-data:

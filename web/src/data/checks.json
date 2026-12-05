@@ -1,0 +1,25 @@
+{
+  "ranAt": 1796411758091,
+  "checks": [
+    {
+      "id": "lint",
+      "ok": true,
+      "detail": "pylint 10.00/10 · eslint clean"
+    },
+    {
+      "id": "test",
+      "ok": true,
+      "detail": "11 pytest passed · django check ok"
+    },
+    {
+      "id": "build",
+      "ok": true,
+      "detail": "vite build ok in 0.7s"
+    },
+    {
+      "id": "images",
+      "ok": null,
+      "detail": "Docker not installed on this machine"
+    }
+  ]
+}

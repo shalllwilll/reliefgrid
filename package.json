@@ -1,0 +1,15 @@
+{
+  "name": "reliefgrid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Flood-response command platform: AI triage, duplicate merging, live dispatch.",
+  "type": "module",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "demo": "node scripts/demo.mjs",
+    "dev": "node scripts/demo.mjs --dev",
+    "surge": "node scripts/surge.mjs",
+    "checks": "node scripts/checks.mjs",
+    "test": "cd services/triage && ../../.venv/bin/python -m pytest -q"
+  }
+}

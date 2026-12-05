@@ -1,0 +1,46 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Python dependencies
+        run: pip install -r services/triage/requirements.txt -r services/triage/requirements-dev.txt -r services/core/requirements.txt
+      - name: Lint triage (pylint)
+        working-directory: services/triage
+        run: pylint triage server.py
+      - name: Unit tests (pytest)
+        working-directory: services/triage
+        run: pytest -q
+      - name: Django checks
+        working-directory: services/core
+        run: python manage.py check && python manage.py migrate --noinput
+      - name: Web lint and build
+        working-directory: web
+        run: npm ci && npm run lint && npm run build
+      - name: Intake API installs
+        working-directory: services/intake-api
+        run: npm ci
+
+  images:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service:
+          - { name: triage, file: services/triage/Dockerfile }
+          - { name: core, file: services/core/Dockerfile }
+          - { name: intake-api, file: services/intake-api/Dockerfile }
+          - { name: web, file: web/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.service.name }}
+        run: docker build -f ${{ matrix.service.file }} -t reliefgrid/${{ matrix.service.name }}:${{ github.sha }} .

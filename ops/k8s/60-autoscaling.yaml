@@ -1,0 +1,23 @@
+# Scale the two hot-path services on CPU. The Ops screen in the web app
+# mirrors this rule (min 2, max 10) when no cluster is running.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: intake-api, namespace: reliefgrid }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: intake-api }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: triage, namespace: reliefgrid }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: triage }
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
