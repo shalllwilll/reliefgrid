@@ -1,6 +1,7 @@
 # Render Blueprint: deploys the whole of ReliefGrid from this repository.
 # Free web services sleep after ~15 idle minutes; the web app falls back to its
 # browser demo engine meanwhile and switches to live data once they wake.
+# Services link through public URLs: private networking needs a paid plan.
 services:
   - type: web
     name: reliefgrid-web
@@ -15,9 +16,9 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: VITE_API_URL
-        fromService: { type: web, name: reliefgrid-intake, property: host }
+        value: https://reliefgrid-intake.onrender.com
       - key: VITE_TRIAGE_URL
-        fromService: { type: web, name: reliefgrid-triage, property: host }
+        value: https://reliefgrid-triage.onrender.com
 
   - type: web
     name: reliefgrid-intake
@@ -35,9 +36,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: TRIAGE_URL
-        fromService: { type: web, name: reliefgrid-triage, property: host }
+        value: https://reliefgrid-triage.onrender.com
       - key: CORE_URL
-        fromService: { type: web, name: reliefgrid-core, property: host }
+        value: https://reliefgrid-core.onrender.com
 
   - type: web
     name: reliefgrid-triage
