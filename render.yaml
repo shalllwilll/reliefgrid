@@ -5,7 +5,6 @@ services:
   - type: web
     name: reliefgrid-web
     runtime: static
-    plan: free
     buildCommand: cd web && npm ci && npm run build
     staticPublishPath: web/dist
     routes:
@@ -24,6 +23,7 @@ services:
     name: reliefgrid-intake
     runtime: node
     plan: free
+    region: singapore
     buildCommand: cd services/intake-api && npm ci --omit=dev
     startCommand: node services/intake-api/src/server.js
     healthCheckPath: /api/health
@@ -43,6 +43,7 @@ services:
     name: reliefgrid-triage
     runtime: python
     plan: free
+    region: singapore
     buildCommand: pip install -r services/triage/requirements.txt
     startCommand: cd services/triage && gunicorn --bind 0.0.0.0:$PORT --workers 2 server:app
     healthCheckPath: /health
@@ -54,6 +55,7 @@ services:
     name: reliefgrid-core
     runtime: python
     plan: free
+    region: singapore
     buildCommand: pip install -r services/core/requirements.txt && cd services/core && python manage.py collectstatic --noinput
     # SQLite lives on the instance's disk, so the roster is rebuilt on every start.
     startCommand: cd services/core && python manage.py migrate --noinput && python manage.py seed_core && gunicorn --bind 0.0.0.0:$PORT core.wsgi
